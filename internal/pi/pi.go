@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -20,8 +21,12 @@ const Name = "Pi Coding Agent"
 
 // Collector gathers the usage report for pi.
 type Collector struct {
-	scanner *scan.Scanner
-	now     func() time.Time
+	dir             string
+	copilotEndpoint string
+	client          *http.Client
+	copilot         copilotCache
+	scanner         *scan.Scanner
+	now             func() time.Time
 }
 
 // New returns a Collector reading sessions below dir. An empty dir resolves
@@ -35,7 +40,10 @@ func New(dir string) *Collector {
 		dir = filepath.Join(home, ".pi", "agent")
 	}
 	return &Collector{
-		now: time.Now,
+		dir:             dir,
+		copilotEndpoint: DefaultCopilotEndpoint,
+		client:          &http.Client{},
+		now:             time.Now,
 		scanner: &scan.Scanner{
 			Roots: []string{filepath.Join(dir, "sessions")},
 			Parse: parseSession,
@@ -43,8 +51,8 @@ func New(dir string) *Collector {
 	}
 }
 
-// Collect builds the report.
-func (c *Collector) Collect(ctx context.Context) usage.Report {
+// Collect builds the report. force bypasses the limits probe throttle.
+func (c *Collector) Collect(ctx context.Context, force bool) usage.Report {
 	now := c.now()
 	report := usage.Report{Name: Name, UpdatedAt: now}
 	records, err := c.scanner.Scan(ctx)
@@ -53,6 +61,7 @@ func (c *Collector) Collect(ctx context.Context) usage.Report {
 		return report
 	}
 	report.Summary = usage.Summarize(records, now)
+	c.copilotUsage(ctx, &report, force)
 	return report
 }
 

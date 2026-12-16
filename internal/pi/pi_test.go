@@ -27,7 +27,7 @@ func TestCollect(t *testing.T) {
 
 	c := New(dir)
 	c.now = func() time.Time { return time.Date(2026, 10, 10, 12, 0, 0, 0, time.UTC) }
-	r := c.Collect(context.Background())
+	r := c.Collect(context.Background(), false)
 	if r.Err != nil {
 		t.Fatal(r.Err)
 	}
@@ -47,7 +47,7 @@ func TestCollect(t *testing.T) {
 }
 
 func TestCollectWithoutSessions(t *testing.T) {
-	r := New(t.TempDir()).Collect(context.Background())
+	r := New(t.TempDir()).Collect(context.Background(), false)
 	if r.Err != nil || r.Summary.MonthMessages != 0 {
 		t.Errorf("report = %+v", r)
 	}

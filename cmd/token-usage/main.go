@@ -58,7 +58,7 @@ func run() error {
 	pc := pi.New(*piDir)
 	sources := []tui.Source{
 		{Name: claude.Name, Collect: cc.Collect},
-		{Name: pi.Name, Collect: func(ctx context.Context, _ bool) usage.Report { return pc.Collect(ctx) }},
+		{Name: pi.Name, Collect: pc.Collect},
 	}
 
 	if *asJSON {

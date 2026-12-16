@@ -10,9 +10,12 @@ what you have spent on [Claude Code](https://claude.com/claude-code) and
 Three tabs: **Total** (Claude Code and pi summed up, with the share of each
 agent), **Claude Code** and **pi**. Each tab shows:
 
-- **Limits** (Claude Code): the 5-hour session window, the weekly window and
+- **Limits**: for Claude Code the 5-hour session window, the weekly window and
   model-scoped windows, with a countdown to the reset. Read from Anthropic's
-  OAuth usage endpoint with the login Claude Code already stores.
+  OAuth usage endpoint with the login Claude Code already stores. For pi the
+  monthly GitHub Copilot premium requests, if you are logged in to the
+  `github-copilot` provider (read from `~/.pi/agent/auth.json`, queried from
+  GitHub's `copilot_internal/user` endpoint, at most once a minute).
 - **Today**: tokens (in / out / cache), messages and sessions.
 - **Last 7 days**: a daily token chart.
 - **This month**: totals, cost (where the agent reports it), a per-day chart
